@@ -51,6 +51,10 @@ type Cache struct {
 	// Keep ttl option
 	keepttl bool
 
+	// HTTP server for cache inspection
+	httpServer *HTTPServer
+	httpAddr   string
+
 	// Testing.
 	now func() time.Time
 }

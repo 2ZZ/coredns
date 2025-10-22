@@ -26,6 +26,17 @@ func setup(c *caddy.Controller) error {
 
 	c.OnStartup(func() error {
 		ca.viewMetricLabel = dnsserver.GetConfig(c).ViewName
+		if ca.httpAddr != "" {
+			ca.httpServer = NewHTTPServer(ca, ca.httpAddr)
+			return ca.httpServer.Start()
+		}
+		return nil
+	})
+
+	c.OnShutdown(func() error {
+		if ca.httpServer != nil {
+			return ca.httpServer.Stop()
+		}
 		return nil
 	})
 
@@ -246,6 +257,12 @@ func cacheParse(c *caddy.Controller) (*Cache, error) {
 					return nil, c.ArgErr()
 				}
 				ca.keepttl = true
+			case "http":
+				args := c.RemainingArgs()
+				if len(args) != 1 {
+					return nil, c.ArgErr()
+				}
+				ca.httpAddr = args[0]
 			default:
 				return nil, c.ArgErr()
 			}
